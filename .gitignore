@@ -1,0 +1,12 @@
+# kredensial lokal, jangan ikut di-commit
+api/koneksi.local.php
+
+# arsip versi lama
+arsip-static/
+arsip-php-render/
+
+# editor dan OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

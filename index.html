@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Produk - Catatan Toko</title>
+  <meta name="description" content="Daftar produk toko. Tambah, ubah, cari, dan hapus produk lewat API PHP ke MySQL.">
+  <link rel="icon" href="data:,">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('catatan-toko-tema');
+        var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script src="assets/produk.js" defer></script>
+</head>
+<body data-page="produk">
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header class="app-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">Catatan Toko</a>
+      <nav class="app-nav" aria-label="Navigasi utama">
+        <a href="index.html" class="is-active" aria-current="page">Produk</a>
+        <a href="supplier.html">Supplier</a>
+      </nav>
+      <button id="theme-toggle" class="btn btn-quiet" type="button" aria-label="Ganti ke mode gelap">Mode gelap</button>
+    </div>
+  </header>
+
+  <main id="konten" class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>Produk</h1>
+        <p class="page-meta" id="meta">Memuat ringkasan...</p>
+      </div>
+      <button class="btn btn-primary" type="button" data-buka-form="tambah">Tambah produk</button>
+    </div>
+
+    <section class="panel" id="panel-form" hidden aria-labelledby="form-title">
+      <h2 id="form-title" tabindex="-1">Tambah produk</h2>
+      <p class="panel-lede">Kolom bertanda <span class="req" aria-hidden="true">*</span> wajib diisi.</p>
+
+      <div class="state" id="state-nosupplier" hidden>
+        <p class="state-title">Belum ada supplier</p>
+        <p class="state-text">Setiap produk harus punya supplier. Tambahkan supplier dulu, lalu kembali ke halaman ini.</p>
+        <a class="btn btn-primary" href="supplier.html?aksi=tambah">Tambah supplier</a>
+      </div>
+
+      <form class="form-grid" id="form-produk" method="post" action="api/produk.php" novalidate>
+        <input type="hidden" name="id" value="0">
+
+        <div class="field">
+          <label for="supplier_id">Supplier <span class="req" aria-hidden="true">*</span></label>
+          <select id="supplier_id" name="supplier_id" aria-required="true" aria-describedby="err-supplier_id">
+            <option value="">Pilih supplier</option>
+          </select>
+          <p class="field-error" id="err-supplier_id" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="kode_sku">Kode SKU <span class="req" aria-hidden="true">*</span></label>
+          <input id="kode_sku" name="kode_sku" type="text" maxlength="20" placeholder="Contoh: MIN-001" autocomplete="off" aria-required="true" aria-describedby="err-kode_sku">
+          <p class="field-error" id="err-kode_sku" hidden></p>
+        </div>
+
+        <div class="field field-wide">
+          <label for="nama">Nama produk <span class="req" aria-hidden="true">*</span></label>
+          <input id="nama" name="nama" type="text" maxlength="120" autocomplete="off" aria-required="true" aria-describedby="err-nama">
+          <p class="field-error" id="err-nama" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="kategori">Kategori <span class="req" aria-hidden="true">*</span></label>
+          <input id="kategori" name="kategori" type="text" maxlength="60" placeholder="Contoh: Minuman" autocomplete="off" aria-required="true" aria-describedby="err-kategori">
+          <p class="field-error" id="err-kategori" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="satuan">Satuan <span class="req" aria-hidden="true">*</span></label>
+          <input id="satuan" name="satuan" type="text" maxlength="20" placeholder="Contoh: botol" autocomplete="off" aria-required="true" aria-describedby="err-satuan">
+          <p class="field-error" id="err-satuan" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="harga">Harga (Rp) <span class="req" aria-hidden="true">*</span></label>
+          <input id="harga" name="harga" type="number" min="0" step="0.01" inputmode="decimal" aria-required="true" aria-describedby="err-harga">
+          <p class="field-error" id="err-harga" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="stok">Stok <span class="req" aria-hidden="true">*</span></label>
+          <input id="stok" name="stok" type="number" min="0" step="1" inputmode="numeric" aria-required="true" aria-describedby="err-stok">
+          <p class="field-error" id="err-stok" hidden></p>
+        </div>
+
+        <div class="field field-wide">
+          <label for="deskripsi">Deskripsi (opsional)</label>
+          <textarea id="deskripsi" name="deskripsi" rows="3" maxlength="1000" placeholder="Contoh: kemasan 250 ml, kadaluarsa 12 bulan" aria-describedby="err-deskripsi"></textarea>
+          <p class="field-error" id="err-deskripsi" hidden></p>
+        </div>
+
+        <p class="form-error field-wide" id="form-error" role="alert" hidden></p>
+
+        <div class="form-actions field-wide">
+          <button type="button" class="btn" id="btn-batal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btn-simpan">Simpan produk</button>
+        </div>
+      </form>
+    </section>
+
+    <form class="search" id="form-cari" method="get" action="index.html" role="search">
+      <div class="field">
+        <label for="q">Cari produk</label>
+        <input id="q" name="q" type="search" placeholder="Nama, SKU, kategori, atau supplier" autocomplete="off">
+      </div>
+      <button class="btn" type="submit">Cari</button>
+      <a class="btn btn-quiet" id="btn-hapus-filter" href="index.html" hidden>Hapus filter</a>
+    </form>
+
+    <section class="list" aria-labelledby="daftar-produk">
+      <div class="list-head">
+        <h2 id="daftar-produk">Daftar produk</h2>
+        <span class="count" id="count"></span>
+      </div>
+
+      <p class="state" id="state-loading">Memuat data produk dari server...</p>
+
+      <div class="state state-error" id="state-error" hidden>
+        <p class="state-title">Data gagal dimuat</p>
+        <p class="state-text" id="error-text"></p>
+        <button class="btn" type="button" id="btn-retry">Coba lagi</button>
+      </div>
+
+      <div class="state" id="state-empty" hidden>
+        <p class="state-title">Belum ada produk</p>
+        <p class="state-text">Daftar masih kosong. Tambahkan produk pertama dengan memilih supplier, lalu isi SKU, harga, dan stok.</p>
+        <button class="btn btn-primary" type="button" data-buka-form="tambah">Tambah produk</button>
+      </div>
+
+      <div class="state" id="state-nomatch" hidden>
+        <p class="state-title">Tidak ada produk yang cocok</p>
+        <p class="state-text">Tidak ada produk dengan kata kunci <span id="nomatch-kata"></span>. Coba kata lain atau tampilkan semua produk.</p>
+        <a class="btn" href="index.html">Tampilkan semua produk</a>
+      </div>
+
+      <div class="table-wrap" id="table-wrap" hidden>
+        <table>
+          <caption class="sr-only">Daftar produk beserta supplier, harga, dan stok</caption>
+          <thead>
+            <tr>
+              <th scope="col">Produk</th>
+              <th scope="col">Kategori</th>
+              <th scope="col">Supplier</th>
+              <th scope="col" class="num">Harga</th>
+              <th scope="col" class="num">Stok</th>
+              <th scope="col" class="cell-actions">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="wrap">
+      <p>UI statis HTML, CSS, dan JS. Data dibaca dan ditulis lewat API PHP ke tabel MySQL <strong>supplier</strong> dan <strong>produk</strong>. Aplikasi demo, belum ada login.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="dialog-hapus" class="dialog dialog-narrow" aria-labelledby="dialog-hapus-title">
+    <div class="dialog-body">
+      <h2 id="dialog-hapus-title">Hapus produk?</h2>
+      <p class="dialog-lede"><strong id="hapus-nama"></strong> akan dihapus dari daftar. Data yang sudah dihapus tidak bisa dikembalikan.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="btn-hapus-batal">Batal</button>
+        <button type="button" class="btn btn-danger" id="btn-hapus-ya">Hapus produk</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
